@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block body %}
+<section class="panel narrow"><h1>إنشاء حساب Gmail</h1>
+<button id="go" data-csrf="{{ csrf }}">إنشاء حساب</button>
+<div id="wait" hidden><progress id="bar" max="100" value="0"></progress><p id="step" role="status"></p></div>
+<div id="out" hidden><h2>الحساب جاهز</h2>
+<label>البريد<input id="email" readonly dir="ltr"></label><label>كلمة السر<input id="pass" readonly dir="ltr"></label>
+<button id="copy" class="ghost">نسخ</button>
+<p class="note">تظهر كلمة السر مرة واحدة فقط. انسخها الآن، وغيّرها مع رقم وبريد الاسترداد عند تسليم الحساب لصاحبه.</p></div>
+<p id="err" class="flash" hidden></p></section>
+<script src="{{ url_for('static', filename='app.js') }}"></script>{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block body %}
+<h1>ابحث عن البديل</h1>
+<form class="search"><div class="tabs">{% for k, label in KINDS.items() %}
+<label><input type="radio" name="kind" value="{{ k }}" {% if k == kind %}checked{% endif %}><span>{{ label }} بديلة</span></label>{% endfor %}</div>
+<div class="bar"><input name="q" value="{{ q }}" placeholder="مثال: A12" dir="auto" required><button>بحث</button></div></form>
+{% for r in results %}<article class="panel">
+<h2 dir="auto">{{ r.hits | join(" ، ") }}</h2><p>يركب عليه:</p>
+<ul class="chips">{% for m in r.others %}<li><a href="{{ url_for('home', q=m, kind=kind) }}" dir="auto">{{ m }}</a></li>{% endfor %}</ul>
+{% if r.note %}<p class="note">{{ r.note }}</p>{% endif %}</article>{% endfor %}
+{% if q and not results %}<p>لا يوجد بديل مسجل لـ «{{ q }}».</p>{% if suggestions %}<p>هل تقصد:</p>
+<ul class="chips">{% for m in suggestions %}<li><a href="{{ url_for('home', q=m, kind=kind) }}" dir="auto">{{ m }}</a></li>{% endfor %}</ul>{% endif %}{% endif %}
+{% endblock %}
