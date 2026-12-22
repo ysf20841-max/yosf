@@ -7,8 +7,8 @@ from openpyxl import Workbook, load_workbook
 from werkzeug.security import check_password_hash, generate_password_hash
 
 app = Flask(__name__)
+# SQLite مدمجة مع بايثون، والملف يُنشأ تلقائياً داخل مجلد instance
 db_url = os.getenv("DATABASE_URL", "sqlite:///raqmiyat.db")
-db_url = re.sub(r"^postgres(ql)?://", "postgresql+psycopg://", db_url)
 app.config.update(
     SECRET_KEY=os.getenv("SECRET_KEY") or secrets.token_hex(32),
     SQLALCHEMY_DATABASE_URI=db_url,
@@ -44,10 +44,11 @@ class Gmail(db.Model):
 with app.app_context():
     db.create_all()
     if not User.query.filter_by(admin=True).first():
+        # حساب المدير الأول (محفوظة البصمة فقط، لا كلمة السر)
         first_pw = os.getenv("ADMIN_PASSWORD")
-        if first_pw:
-            db.session.add(User(name=os.getenv("ADMIN_USER", "admin"), pw=generate_password_hash(first_pw), admin=True))
-            db.session.commit()
+        db.session.add(User(name=os.getenv("ADMIN_USER", "admin@raqmiyat.local"), admin=True,
+                            pw=generate_password_hash(first_pw) if first_pw else "scrypt:32768:8:1$IO8pMyXrkCGkDSCI$d583a8666ab4487564f39b16cc4366a4b1e0e93f273ba088b73bde4eecc8b91951a471162711f3adbbd37b662d4bbf87e70c0c54feb8da11fadf76ed70465379"))
+        db.session.commit()
 
 def current_user():
     return db.session.get(User, session.get("uid", 0))
@@ -159,7 +160,13 @@ def admin():
 @need(admin=True)
 def admin_action(action):
     f = request.form
-    if action == "user":
+    if action == "password":
+        if len(f["password"]) < 8:
+            flash("كلمة السر يجب أن تكون 8 أحرف على الأقل")
+        else:
+            current_user().pw = generate_password_hash(f["password"])
+            flash("تم تغيير كلمة السر")
+    elif action == "user":
         name, pw = f["name"].strip(), f["password"]
         if not name or len(pw) < 6:
             flash("اكتب اسماً وكلمة سر من 6 أحرف على الأقل")

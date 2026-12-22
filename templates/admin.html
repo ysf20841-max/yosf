@@ -1,6 +1,8 @@
 {% extends "base.html" %}{% block body %}
 {% macro token() %}<input type="hidden" name="csrf" value="{{ csrf }}">{% endmacro %}
 <h1>لوحة المدير</h1>
+<section class="panel"><h2>تغيير كلمة سر المدير</h2><form method="post" action="/admin/password">{{ token() }}
+<label>كلمة السر الجديدة<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><button>حفظ كلمة السر</button></form></section>
 <section class="panel"><h2>ملف الإكسل</h2><p>الأسطر المسجلة: {% for k, l in KINDS.items() %}{{ l }} {{ counts[k] }}{% if not loop.last %}، {% endif %}{% endfor %}. <a href="{{ url_for('export') }}">تنزيل الملف أو القالب</a></p>
 <form method="post" action="/admin/excel" enctype="multipart/form-data">{{ token() }}<input type="file" name="file" accept=".xlsx" required>
 <label class="check"><input type="checkbox" name="replace" value="1">استبدال البيانات القديمة</label><button>رفع الملف</button></form></section>

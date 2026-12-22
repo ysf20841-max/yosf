@@ -2,20 +2,38 @@
 
 ## التشغيل على جهازك
     pip install -r requirements.txt
-    ADMIN_PASSWORD=ضع_كلمة_قوية python app.py
-ويندوز (PowerShell): `$env:ADMIN_PASSWORD="..."; python app.py`
-ثم افتح http://127.0.0.1:5000 وادخل باسم `admin`.
+    python app.py
+ثم افتح http://127.0.0.1:5000 وادخل باسم `admin@raqmiyat.local`.
 
 ## GitHub
 أنشئ مستودعاً خاصاً (Private)، ثم Add file > Upload files وارفع محتويات المجلد.
 لا ترفع ملفات كلمات السر أو قاعدة البيانات.
 
-## Render
-1. أنشئ قاعدة PostgreSQL (مثلاً على neon.tech) وانسخ رابط الاتصال.
-2. في Render: New > Blueprint واختر المستودع.
-3. أدخل ADMIN_PASSWORD و DATABASE_URL.
+## قاعدة البيانات
+SQLite المدمجة مع بايثون. لا تحتاج أي تسجيل أو إعداد.
 
-مهم: بدون DATABASE_URL تُحفظ البيانات في ملف يُمسح عند إعادة تشغيل الخدمة المجانية.
+## الاستضافة على PythonAnywhere (مجانية وتحفظ الملف)
+1. أنشئ حساباً، وافتح Bash console:
+
+       git clone رابط_المستودع raqmiyat
+       pip install --user -r raqmiyat/requirements.txt
+
+   المستودع الخاص يطلب اسم المستخدم و Personal access token من GitHub.
+2. Web > Add a new web app > Manual configuration.
+3. افتح ملف WSGI من صفحة Web واستبدل محتواه بالتالي (غيّر USERNAME والقيمة):
+
+       import os, sys
+       sys.path.insert(0, "/home/USERNAME/raqmiyat")
+       os.environ["SECRET_KEY"] = "نص_عشوائي_طويل"
+       from app import app as application
+
+4. اضغط Reload. ادخل مرة كل شهر لتجديد الموقع المجاني.
+
+النسخ الاحتياطي: نزّل instance/raqmiyat.db من صفحة Files.
+
+## Render
+الخطة المجانية تمسح ملف SQLite عند إعادة التشغيل أو النشر أو الخمول.
+لا تستخدمها مع بيانات حقيقية إلا بخطة مدفوعة مع Persistent Disk.
 
 ## الإكسل
 ورقتان باسم `شاشات` و `لزقات`. كل سطر: الموديل ثم بدائله في الأعمدة التالية، وعمود `ملاحظات` اختياري.
