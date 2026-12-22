@@ -1,18 +1,22 @@
 {% extends "base.html" %}{% block body %}
 {% macro token() %}<input type="hidden" name="csrf" value="{{ csrf }}">{% endmacro %}
 <h1>لوحة المدير</h1>
-<section class="panel"><h2>تغيير كلمة سر المدير</h2><form method="post" action="/admin/password">{{ token() }}
-<label>كلمة السر الجديدة<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><button>حفظ كلمة السر</button></form></section>
-<section class="panel"><h2>ملف الإكسل</h2><p>الأسطر المسجلة: {% for k, l in KINDS.items() %}{{ l }} {{ counts[k] }}{% if not loop.last %}، {% endif %}{% endfor %}. <a href="{{ url_for('export') }}">تنزيل الملف أو القالب</a></p>
-<form method="post" action="/admin/excel" enctype="multipart/form-data">{{ token() }}<input type="file" name="file" accept=".xlsx" required>
-<label class="check"><input type="checkbox" name="replace" value="1">استبدال البيانات القديمة</label><button>رفع الملف</button></form></section>
-<section class="panel"><h2>إضافة سطر يدوياً</h2><form method="post" action="/admin/row">{{ token() }}
-<select name="kind">{% for k, l in KINDS.items() %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select>
-<label>الموديل وبدائله، بينها فواصل<input name="models" required dir="auto"></label><label>ملاحظة<input name="note"></label><button>إضافة</button></form></section>
-<section class="panel"><h2>حسابات Gmail</h2><p>المتاح: {{ free }}</p><form method="post" action="/admin/gmail">{{ token() }}
-<label>حساب في كل سطر: البريد ثم فاصلة ثم كلمة السر<textarea name="lines" rows="4" dir="ltr" required></textarea></label><button>إضافة الحسابات</button></form>
-<table>{% for g in used %}<tr><td dir="ltr">{{ g.email }}</td><td>{{ g.used_by }}</td><td>{{ g.used_at.strftime('%Y-%m-%d %H:%M') }} UTC</td></tr>{% endfor %}</table></section>
-<section class="panel"><h2>مستخدمو الموقع</h2><form method="post" action="/admin/user">{{ token() }}
-<label>الاسم<input name="name" required></label><label>كلمة السر<input name="password" type="password" minlength="6" required autocomplete="new-password"></label><button>إنشاء مستخدم</button></form>
+<div class="stats">{% for n, l in [(counts.screen,'سطر شاشات'),(counts.glass,'سطر لزقات'),(free,'حساب Gmail متاح'),(users|length,'مستخدمين')] %}<div><b>{{ n }}</b>{{ l }}</div>{% endfor %}</div>
+<section class="panel"><h2>إضافة موديلات متطابقة</h2><p>اكتب موديلاً واحداً في كل مربع، وكلها ستظهر كبدائل لبعضها.</p>
+<form method="post" action="/admin/row">{{ token() }}<select name="kind">{% for k, l in KINDS.items() %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select>
+<div id="boxes">{% for i in range(4) %}<input name="models" placeholder="موديل {{ i+1 }}" dir="auto" {% if i < 2 %}required{% endif %}>{% endfor %}</div>
+<button type="button" class="ghost" id="more">إضافة مربع</button><label>ملاحظة<input name="note"></label><button>حفظ الموديلات</button></form></section>
+<div class="grid">
+<section class="panel"><h2>إضافة حساب موظف</h2><form method="post" action="/admin/user">{{ token() }}
+<label>اسم الموظف<input name="name" required></label><label>كلمة السر (6 أحرف على الأقل)<input name="password" type="password" minlength="6" required autocomplete="new-password"></label><button>إنشاء حساب الموظف</button></form>
 <table>{% for u in users %}<tr><td>{{ u.name }}</td><td>{% if u.admin %}مدير{% else %}<form method="post" action="/admin/delete-user">{{ token() }}<input type="hidden" name="id" value="{{ u.id }}"><button class="ghost">حذف</button></form>{% endif %}</td></tr>{% endfor %}</table></section>
+<section class="panel"><h2>إضافة حساب Gmail</h2><form method="post" action="/admin/gmail">{{ token() }}
+<label>البريد<input type="email" name="email" required dir="ltr"></label><label>كلمة السر<input name="secret" required dir="ltr" autocomplete="off"></label><button>إضافة الحساب</button></form>
+<details><summary>إضافة عدة حسابات دفعة واحدة</summary><form method="post" action="/admin/gmail">{{ token() }}<label>في كل سطر: البريد، كلمة السر<textarea name="lines" rows="4" dir="ltr" required></textarea></label><button>إضافة الكل</button></form></details></section>
+<section class="panel"><h2>ملف الإكسل</h2><form method="post" action="/admin/excel" enctype="multipart/form-data">{{ token() }}<input type="file" name="file" accept=".xlsx" required>
+<label><input type="checkbox" name="replace" value="1"> استبدال البيانات القديمة</label><button>رفع الملف</button></form><p><a href="{{ url_for('export') }}">تنزيل الملف أو القالب</a></p></section>
+<section class="panel"><h2>تغيير كلمة سر المدير</h2><form method="post" action="/admin/password">{{ token() }}
+<label>كلمة السر الجديدة<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><button>حفظ كلمة السر</button></form></section></div>
+<section class="panel"><h2>الحسابات المسلّمة</h2><table>{% for g in used %}<tr><td dir="ltr">{{ g.email }}</td><td>{{ g.used_by }}</td><td>{{ g.used_at.strftime('%Y-%m-%d %H:%M') }} UTC</td></tr>{% else %}<tr><td>لم يُسلَّم أي حساب بعد.</td></tr>{% endfor %}</table></section>
+<script>more.onclick=()=>{const i=document.createElement("input");i.name="models";i.dir="auto";i.placeholder="موديل "+(boxes.children.length+1);boxes.append(i);i.focus()}</script>
 {% endblock %}

@@ -1,0 +1,5 @@
+<svg class="art" viewBox="0 0 320 220" aria-hidden="true" fill="none" stroke-linecap="round">
+<path d="M10 60h50l20 20h30M10 170h70l18-18M310 45h-48l-18 18M310 160h-60l-22-22" stroke="#0e8fb3" stroke-width="3" opacity=".45"/>
+<g fill="#0e8fb3"><circle cx="10" cy="60" r="6"/><circle cx="10" cy="170" r="6"/><circle cx="310" cy="45" r="6"/><circle cx="310" cy="160" r="6"/></g>
+<rect x="105" y="20" width="96" height="180" rx="18" fill="#10333f"/><rect x="113" y="32" width="80" height="154" rx="8" fill="#dff3f8"/>
+<g class="layer"><rect x="140" y="34" width="86" height="160" rx="12" fill="#ff751f" fill-opacity=".18" stroke="#ff751f" stroke-width="4"/><path d="M155 80l40-30M155 105l58-44" stroke="#fff" stroke-width="6"/><circle cx="183" cy="135" r="22" fill="#ff751f"/><path d="M172 135l8 8 15-16" stroke="#fff" stroke-width="5"/></g></svg>

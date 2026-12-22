@@ -182,7 +182,7 @@ def admin_action(action):
             flash("تم حذف الحساب")
     elif action == "gmail":
         n, seen = 0, set()
-        for line in f["lines"].splitlines():
+        for line in (f.get("lines") or f"{f.get('email', '')},{f.get('secret', '')}").splitlines():
             p = re.split(r"[\s,;:|]+", line.strip(), maxsplit=1)
             if len(p) == 2 and "@" in p[0] and p[0] not in seen and not Gmail.query.filter_by(email=p[0]).first():
                 seen.add(p[0])
@@ -190,7 +190,7 @@ def admin_action(action):
                 n += 1
         flash(f"أضيف {n} حساب")
     elif action == "row" and f["kind"] in KINDS:
-        flash("تمت الإضافة" if add_group(f["kind"], [f["models"]], f.get("note", "").strip())
+        flash("تمت الإضافة" if add_group(f["kind"], f.getlist("models"), f.get("note", "").strip())
               else "لم تتم الإضافة: اكتب موديلين على الأقل، أو أن السطر موجود")
     elif action == "excel":
         try:
